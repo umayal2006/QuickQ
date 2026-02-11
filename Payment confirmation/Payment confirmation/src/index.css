@@ -1,0 +1,215 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* QuickQ Design System - Retail-Tech Payment Confirmation */
+
+@layer base {
+  :root {
+    /* Core palette - calm, professional, high-trust */
+    --background: 150 20% 98%;
+    --foreground: 160 10% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 160 10% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 10% 15%;
+
+    /* Success green - calming, professional */
+    --primary: 152 55% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Subtle secondary */
+    --secondary: 150 15% 95%;
+    --secondary-foreground: 160 10% 25%;
+
+    --muted: 150 10% 93%;
+    --muted-foreground: 160 8% 45%;
+
+    --accent: 152 45% 92%;
+    --accent-foreground: 152 55% 30%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 150 15% 88%;
+    --input: 150 15% 88%;
+    --ring: 152 55% 45%;
+
+    --radius: 1rem;
+
+    /* QuickQ custom tokens */
+    --success: 152 55% 45%;
+    --success-light: 152 45% 92%;
+    --success-dark: 152 55% 30%;
+    
+    --qr-background: 0 0% 100%;
+    --qr-foreground: 160 10% 10%;
+    
+    /* Gradients */
+    --gradient-success: linear-gradient(135deg, hsl(152 55% 45%) 0%, hsl(160 50% 40%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(150 20% 98%) 0%, hsl(150 15% 95%) 100%);
+    
+    /* Shadows */
+    --shadow-soft: 0 4px 24px -4px hsl(160 20% 20% / 0.08);
+    --shadow-qr: 0 8px 40px -8px hsl(152 55% 45% / 0.15);
+    --shadow-elevated: 0 12px 48px -12px hsl(160 20% 20% / 0.12);
+    
+    /* Animation */
+    --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 160 15% 8%;
+    --foreground: 150 15% 95%;
+
+    --card: 160 12% 12%;
+    --card-foreground: 150 15% 95%;
+
+    --popover: 160 12% 12%;
+    --popover-foreground: 150 15% 95%;
+
+    --primary: 152 55% 50%;
+    --primary-foreground: 160 10% 10%;
+
+    --secondary: 160 12% 18%;
+    --secondary-foreground: 150 15% 90%;
+
+    --muted: 160 10% 20%;
+    --muted-foreground: 150 10% 60%;
+
+    --accent: 152 30% 20%;
+    --accent-foreground: 152 55% 70%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 160 10% 20%;
+    --input: 160 10% 20%;
+    --ring: 152 55% 50%;
+
+    --success: 152 55% 50%;
+    --success-light: 152 30% 20%;
+    --success-dark: 152 55% 70%;
+    
+    --qr-background: 0 0% 100%;
+    --qr-foreground: 160 10% 10%;
+    
+    --gradient-success: linear-gradient(135deg, hsl(152 55% 50%) 0%, hsl(160 50% 45%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(160 15% 8%) 0%, hsl(160 12% 10%) 100%);
+    
+    --shadow-soft: 0 4px 24px -4px hsl(0 0% 0% / 0.3);
+    --shadow-qr: 0 8px 40px -8px hsl(152 55% 50% / 0.2);
+    --shadow-elevated: 0 12px 48px -12px hsl(0 0% 0% / 0.4);
+
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .gradient-success {
+    background: var(--gradient-success);
+  }
+  
+  .gradient-subtle {
+    background: var(--gradient-subtle);
+  }
+  
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+  
+  .shadow-qr {
+    box-shadow: var(--shadow-qr);
+  }
+  
+  .shadow-elevated {
+    box-shadow: var(--shadow-elevated);
+  }
+  
+  .animate-check {
+    animation: checkmark 0.6s var(--transition-smooth) forwards;
+  }
+  
+  .animate-fade-up {
+    animation: fadeUp 0.5s var(--transition-smooth) forwards;
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.4s var(--transition-smooth) forwards;
+  }
+  
+  .animate-pulse-subtle {
+    animation: pulseSoft 2s ease-in-out infinite;
+  }
+}
+
+@keyframes checkmark {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
