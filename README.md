@@ -1,94 +1,166 @@
 # QuickQ
 
-Queue-free shopping for customers, a merchant hub, and an admin portal.
+**Skip the wait. Step into flow.**
 
-The React/TypeScript UI from the original project is preserved. Business logic, persistence, authentication, and APIs now live in a Python FastAPI backend.
+Full-stack queue-free shopping platform for **customers**, **merchants**, and **admins**.
+
+Built by **Umayal Saravanan** as a software engineering portfolio project.
+
+> **GitHub profile blurb:** QuickQ is a full-stack grocery checkout app — React + TypeScript on the frontend, Python FastAPI + PostgreSQL on the backend. Customers browse and pay from their phone, then show a QR code at packing. Merchants manage inventory, sales, and fees. Admins verify shops and track platform revenue.
+
+---
+
+## Why QuickQ
+
+Supermarket billing queues waste time. QuickQ lets a shopper pick a store, add items, pay on their device, and present a **QR code** so staff can pack the order without a checkout line.
+
+This repository is the **main QuickQ product**: one React app and one FastAPI API, designed and documented as a student/professional portfolio piece — not four disconnected UI prototypes.
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router |
+| Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy |
+| Database | PostgreSQL (SQLite for local/dev without Docker) |
+| Auth | JWT (email/phone + password), role-based access |
+| Tests | pytest (API), Vitest (frontend) |
 
 ```
-React + TypeScript (Slide 1)
-        |
-        | REST /api
-        v
-Python + FastAPI
-        |
-        +-- API routes
-        +-- Services / business logic
-        +-- Pydantic schemas
-        +-- SQLAlchemy models
-        v
-PostgreSQL (SQLite is supported for local/dev)
+Customer / Merchant / Admin UI   (frontend/)
+              |
+              |  REST  /api
+              v
+         FastAPI app             (backend/)
+              |
+              +-- routes, services, schemas, models
+              v
+         PostgreSQL
 ```
 
-## What this app already did
+## What you can do in the app
 
-QuickQ is a three-role product:
+**Customer**
+- Enroll / sign up / log in
+- Choose store and location, in-store or take-away
+- Browse categories, cart, checkout
+- Simulated **Pay Now** (no Stripe — payment is marked `PAID` on the server, matching the original product)
+- QR + order summary for packing
 
-- **Customer** — pick a store, browse categories, cart, checkout, QR after a simulated payment
-- **Merchant** — sales, inventory, platform fees, subscription calculator, onboarding
-- **Admin** — help desk, fee collection, subscriptions, merchant verification
+**Merchant**
+- Onboarding (store, documents, banking, subscription)
+- Dashboard: sales, inventory, platform fees, subscription quote
+- Profile: credits and history
 
-There was no existing server, database, or HTTP API. Data lived in frontend mock files. Checkout created a local order id and marked payment as `PAID` without a payment provider. That simulated payment is now performed by the backend (still no Stripe/PayPal — the original app did not integrate a processor).
+**Admin**
+- Dashboard metrics
+- Help desk tickets
+- Fee collection by shop
+- Customer and merchant subscriptions
+- Merchant verification documents
 
-Standalone Lovable prototypes in `Admin portal/`, `Merchant-hub/`, and `Payment confirmation/` are unchanged UI copies. The unified app is `Slide 1/`.
+## Project structure
 
-## Demo accounts
+```
+QuickQ/
+├── frontend/          React + TypeScript UI (the product)
+├── backend/           FastAPI API, business logic, database
+├── scripts/dev.sh     Start frontend + backend together
+├── docker-compose.yml Optional local PostgreSQL
+├── prototypes/        Earlier standalone UI copies (not the live app)
+└── README.md
+```
 
-Seeded on first backend start (password from `DEMO_PASSWORD`, default `QuickQ123!`):
+## Run the full stack (frontend + backend)
+
+```bash
+# from the repo root
+make install    # once: venv, pip, npm, .env files
+make dev        # FastAPI :8000 + Vite :8080
+```
+
+Or:
+
+```bash
+chmod +x scripts/dev.sh
+./scripts/dev.sh
+```
+
+Open **http://localhost:8080** — the Vite dev server proxies `/api` to FastAPI, so the UI and API run as one local product.
+
+### Demo accounts
+
+Password: `QuickQ123!` (override with `DEMO_PASSWORD` in `backend/.env` **before** the first seed)
 
 | Email | Role |
 | --- | --- |
-| `admin@quickq.com` | Admin |
-| `merchant@quickq.com` | Merchant |
-| `customer@quickq.com` | Customer |
+| `admin@quickq.com` | Admin portal |
+| `merchant@quickq.com` | Merchant hub |
+| `customer@quickq.com` | Shopping |
 
-## Backend
+### Optional PostgreSQL
+
+```bash
+docker compose up -d
+```
+
+Set in `backend/.env`:
+
+```
+DATABASE_URL=postgresql+psycopg://quickq:quickq@localhost:5432/quickq
+```
+
+Then restart the backend. Without Docker, SQLite (`sqlite:///./quickq.db`) is used so the project still runs on a laptop.
+
+## Run each side separately
+
+**Backend**
 
 ```bash
 cd backend
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-API docs: http://127.0.0.1:8000/docs  
-Health: http://127.0.0.1:8000/api/health
+- API: http://127.0.0.1:8000  
+- Docs: http://127.0.0.1:8000/docs  
+- Health: http://127.0.0.1:8000/api/health  
 
-For PostgreSQL, set `DATABASE_URL` in `backend/.env`:
-
-```
-DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/quickq
-```
-
-Do not commit `.env`. Use `.env.example` as the template.
-
-### Backend tests
+**Frontend**
 
 ```bash
-cd backend
-source .venv/bin/activate
-pytest
-```
-
-## Frontend
-
-```bash
-cd "Slide 1"
+cd frontend
 cp .env.example .env
 npm install
 npm run dev
 ```
 
-Vite runs on http://localhost:8080 and proxies `/api` to the FastAPI server on port 8000.
+Leave `VITE_API_URL` empty to use the `/api` proxy.
+
+## Tests
 
 ```bash
-npm run build
-npm test
+make test-backend    # pytest
+make test-frontend   # vitest
 ```
 
-## Environment
+## Configuration
 
-Backend (`backend/.env.example`): `SECRET_KEY`, `DATABASE_URL`, `CORS_ORIGINS`, `DEMO_PASSWORD`.
+Never commit secrets. Copy examples only:
 
-Frontend (`Slide 1/.env.example`): `VITE_API_URL` (leave empty to use the Vite proxy).
+- `backend/.env.example` — `SECRET_KEY`, `DATABASE_URL`, `CORS_ORIGINS`, `DEMO_PASSWORD`
+- `frontend/.env.example` — `VITE_API_URL`
+
+## Engineering notes
+
+- Business rules (GST, bag, handling, platform fee, merchant points, subscription quotes) live in Python services, not copied line-by-line from TypeScript.
+- Cart stays in the browser; **Pay Now** persists an order on the server.
+- Document uploads store **file names** only (the original UI never uploaded bytes to a server).
+- `prototypes/` holds older Lovable screens that are **not** wired to the API. The product to demo is `frontend/` + `backend/`.
+
+## License
+
+Personal portfolio project.

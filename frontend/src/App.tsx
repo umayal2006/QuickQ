@@ -45,7 +45,7 @@ const App = () => {
             <Route path="/admin/verification" element={<Verification />} />
             <Route path="/admin/verification/documents/:shopId" element={<VerificationDocuments />} />
 
-            {/* Slide 1: Landing, auth, onboarding */}
+            {/* Landing, auth, onboarding */}
             <Route path="/" element={<Landing />} />
             <Route path="/enroll" element={<Enroll />} />
             <Route path="/signup" element={<SignUp />} />

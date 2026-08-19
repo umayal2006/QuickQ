@@ -2,7 +2,7 @@
 
 ## Overview
 
-QuickQ is a **single integrated app** (run from **Slide 1**): Admin first, then Slide 1 landing, then **Customer** and **Merchant Hub** in parallel, with **payment confirmation** (QR + order summary) at the end of the customer flow. One codebase, turquoise + white theme.
+QuickQ is a **single integrated app** (run from **frontend/**): landing and auth, then **Customer**, **Merchant Hub**, and **Admin**, with **payment confirmation** (QR + order summary) at the end of the customer flow. The UI talks to the FastAPI backend over `/api`.
 
 ---
 
@@ -16,7 +16,7 @@ QuickQ is a **single integrated app** (run from **Slide 1**): Admin first, then 
 | `/admin/fee-collection` | Admin | Placeholder |
 | `/admin/subscriptions` | Admin | Placeholder |
 | `/admin/verification` | Admin | Placeholder |
-| **Slide 1: Landing & auth** | | |
+| **Landing & auth** | | |
 | `/` | Public | Landing — Admin, Get Started, Customer, Merchant Hub, Login |
 | `/enroll` | Public | Role selection (Customer / Merchant) + name |
 | `/signup` | Public | Sign up (post-enroll) |
@@ -62,7 +62,7 @@ QuickQ is a **single integrated app** (run from **Slide 1**): Admin first, then 
 
 ## Technical Decisions
 
-- **Single app:** All routes live in `Slide 1` (main app). Customer app is mounted at `/customer/*`; Admin routes at `/admin` and `/admin/*`.
+- **Single app:** All routes live in `frontend/` (main app). Customer app is mounted at `/customer/*`; Admin routes at `/admin` and `/admin/*`.
 - **Path alias `@customer`:** Customer-specific code stays under `src/Customer/` (context, data, components, pages) and is imported with `@customer/...` so the rest of the app stays clean.
 - **Post-payment QR:** Checkout builds an order payload, clears cart, then `navigate('/customer/payment-success', { state: { orderData } })`. PaymentSuccess reads `location.state.orderData` and passes it to `QRCodeDisplay`; QR payload includes id, store, mode, items, bag, total, status, timestamp for verification before packing.
 - **Theme:** Turquoise green primary (`--primary`, `--success`), white/card backgrounds, shared `index.css` with `--info`, gradients, and admin utility classes (e.g. `admin-card`, `stat-card`, `badge-*`).
@@ -79,18 +79,18 @@ QuickQ is a **single integrated app** (run from **Slide 1**): Admin first, then 
 | Admin dashboard | ✅ Stats + module cards |
 | Customer flow (store → cart → checkout → success) | ✅ Full flow |
 | Turquoise + white theme | ✅ Global CSS + Tailwind |
-| Merchant/verification view | ⚠️ Admin Verification is a placeholder; extend with table + “scan/verify QR” or document checks |
-| Profile (credits, history, personal data) | ❌ Not yet; add e.g. `/customer/profile` and optional auth context |
-| Full Help Desk / Fee Collection / Subscriptions | ❌ Placeholder pages; plug in real data and tables |
+| Merchant/verification view | ✅ Admin verification list + document detail + mark verified (API) |
+| Profile (credits, history, personal data) | ✅ Merchant profile via API |
+| Help Desk / Fee Collection / Subscriptions | ✅ Wired to FastAPI (seeded data) |
 
 ---
 
 ## How to Run
 
 ```bash
-cd "Slide 1"
-npm install
-npm run dev
+# from repo root
+make install
+make dev
 ```
 
 Open the app and use: **Landing → Shop as Customer → pick store/location → mode → categories → products → cart → checkout → Pay Now → see QR and order summary on payment-success.**
