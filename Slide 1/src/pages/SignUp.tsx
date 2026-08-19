@@ -4,10 +4,14 @@ import { Button } from "@/components/ui/button";
 import { FormInput } from "@/components/FormInput";
 import { PhoneInput } from "@/components/PhoneInput";
 import { PasswordStrength } from "@/components/PasswordStrength";
+import { useAuth, homePathForRole } from "@/contexts/AuthContext";
+import { api } from "@/lib/api";
+import { toast } from "sonner";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 
 const SignUp: React.FC = () => {
   const navigate = useNavigate();
+  const { setSession } = useAuth();
   const [formData, setFormData] = React.useState({
     phone: "",
     countryCode: "+91",
@@ -46,16 +50,29 @@ const SignUp: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (validate()) {
-      // Check if merchant, redirect to onboarding
-      if (enrollData?.role === "merchant") {
+    if (!validate()) {
+      return;
+    }
+    try {
+      const result = await api.signup({
+        full_name: enrollData?.fullName || "QuickQ User",
+        role: enrollData?.role === "merchant" ? "merchant" : "customer",
+        phone: formData.phone,
+        country_code: formData.countryCode,
+        email: formData.email,
+        password: formData.password,
+        confirm_password: formData.confirmPassword,
+      });
+      setSession(result.access_token, result.user);
+      if (result.user.role === "merchant") {
         navigate("/merchant-onboarding");
       } else {
-        // For customers, go straight to shopping
-        navigate("/customer");
+        navigate(homePathForRole(result.user.role));
       }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Sign up failed");
     }
   };
 

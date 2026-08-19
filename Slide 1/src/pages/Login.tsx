@@ -2,10 +2,14 @@ import * as React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { FormInput } from "@/components/FormInput";
+import { useAuth, homePathForRole } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 import { ArrowRight } from "lucide-react";
+import { api } from "@/lib/api";
 
 const Login: React.FC = () => {
   const navigate = useNavigate();
+  const { setSession } = useAuth();
   const [formData, setFormData] = React.useState({
     identifier: "",
     password: "",
@@ -27,19 +31,17 @@ const Login: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (validate()) {
-      const email = formData.identifier.trim().toLowerCase();
-      if (email === "admin@quickq.com") {
-        navigate("/admin");
-      } else if (email.includes("merchant")) {
-        navigate("/merchant");
-      } else if (email.endsWith("@quickq.com")) {
-        navigate("/customer");
-      } else {
-        navigate("/");
-      }
+    if (!validate()) {
+      return;
+    }
+    try {
+      const result = await api.login(formData.identifier, formData.password);
+      setSession(result.access_token, result.user);
+      navigate(homePathForRole(result.user.role));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Login failed");
     }
   };
 

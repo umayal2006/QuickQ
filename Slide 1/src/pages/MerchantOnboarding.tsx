@@ -8,6 +8,8 @@ import { UploadCard } from "@/components/UploadCard";
 import { Stepper } from "@/components/Stepper";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ArrowRight, ArrowLeft, CheckCircle, Loader2, Calendar } from "lucide-react";
+import { api } from "@/lib/api";
+import { toast } from "sonner";
 
 const steps = [
   { id: 1, title: "Store Details", description: "Basic information" },
@@ -92,10 +94,34 @@ const MerchantOnboarding: React.FC = () => {
 
   const handleVerify = async () => {
     setIsSubmitting(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setIsSubmitting(false);
-    setIsComplete(true);
+    try {
+      await api.submitOnboarding({
+        storeName: storeDetails.storeName,
+        ownerName: storeDetails.ownerName,
+        phone: storeDetails.phone,
+        countryCode: storeDetails.countryCode,
+        address: storeDetails.address,
+        ifsc: bankingDetails.ifsc,
+        accountNumber: bankingDetails.accountNumber,
+        subscriptionPlan,
+        billingCounters,
+        gstDocument: legalDocs.gst?.name ?? null,
+        fssaiDocument: legalDocs.fssai?.name ?? null,
+        tradeDocument: legalDocs.trade?.name ?? null,
+        aadhaarDocument: legalDocs.aadhaar?.name ?? null,
+        panDocument: bankingDetails.pan?.name ?? null,
+        passbookDocument: bankingDetails.passbook?.name ?? null,
+        storefrontPhoto: verificationPhotos.storefront?.name ?? null,
+        insidePhoto: verificationPhotos.inside?.name ?? null,
+        racksPhoto: verificationPhotos.racks?.name ?? null,
+        productListDocument: verificationPhotos.productList?.name ?? null,
+      });
+      setIsComplete(true);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not submit verification");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (isComplete) {

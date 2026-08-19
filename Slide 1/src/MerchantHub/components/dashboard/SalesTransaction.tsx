@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { api } from "@/lib/api";
 
 interface Transaction {
   id: number;
@@ -35,14 +36,7 @@ interface SalesTransactionProps {
 
 const SalesTransaction = ({ onBack }: SalesTransactionProps) => {
   const [isPremium, setIsPremium] = useState(true);
-  const initialTransactions: Transaction[] = [
-    { id: 1, customerName: "Rajesh Kumar", modeOfPayment: "UPI", subscription: "Monthly", paid: 2500, points: 3750 },
-    { id: 2, customerName: "Priya Sharma", modeOfPayment: "Card", subscription: "None", paid: 1800, points: 2700 },
-    { id: 3, customerName: "Amit Patel", modeOfPayment: "Cash", subscription: "Yearly", paid: 4200, points: 6300 },
-    { id: 4, customerName: "Sneha Reddy", modeOfPayment: "Net Banking", subscription: "Monthly", paid: 3100, points: 4650 },
-    { id: 5, customerName: "Vikram Singh", modeOfPayment: "UPI", subscription: "None", paid: 950, points: 1425 },
-  ];
-  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [newTransaction, setNewTransaction] = useState({
     customerName: "",
     modeOfPayment: "",
@@ -50,26 +44,24 @@ const SalesTransaction = ({ onBack }: SalesTransactionProps) => {
     paid: "",
   });
 
-  const calculatePoints = (paid: number) => {
-    return isPremium ? paid * 1.5 : paid * 1;
-  };
+  useEffect(() => {
+    api.merchantSales().then(setTransactions);
+  }, []);
 
-  const handleAddTransaction = () => {
+  const handleAddTransaction = async () => {
     if (!newTransaction.customerName || !newTransaction.modeOfPayment || !newTransaction.paid) {
       return;
     }
 
     const paid = parseFloat(newTransaction.paid);
-    const transaction: Transaction = {
-      id: Date.now(),
+    const created = await api.addSale({
       customerName: newTransaction.customerName,
       modeOfPayment: newTransaction.modeOfPayment,
       subscription: newTransaction.subscription || "None",
-      paid: paid,
-      points: calculatePoints(paid),
-    };
-
-    setTransactions([...transactions, transaction]);
+      paid,
+      isPremium,
+    });
+    setTransactions([...transactions, created]);
     setNewTransaction({
       customerName: "",
       modeOfPayment: "",
@@ -78,7 +70,8 @@ const SalesTransaction = ({ onBack }: SalesTransactionProps) => {
     });
   };
 
-  const handleRemoveTransaction = (id: number) => {
+  const handleRemoveTransaction = async (id: number) => {
+    await api.deleteSale(id);
     setTransactions(transactions.filter((t) => t.id !== id));
   };
 

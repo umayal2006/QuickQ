@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,14 +23,24 @@ import {
   CreditCard,
   Banknote,
 } from "lucide-react";
-import {
-  feeCollectionTotalEarned,
-  feeCollectionLastUpdated,
-  merchantFeeOverview,
-  merchantTransactionDetails,
-  type MerchantFeeOverviewItem,
-  type PaymentMode,
-} from "@/data/adminMockData";
+import { api } from "@/lib/api";
+
+type PaymentMode = "UPI" | "Card" | "Cash";
+
+interface MerchantFeeOverviewItem {
+  id: number;
+  shopId: string;
+  shopName: string;
+  transactionsDone: number;
+}
+
+interface MerchantTransaction {
+  id: number;
+  transactionId: string;
+  amountPaid: number;
+  modeOfPayment: PaymentMode;
+  feeCollected: number;
+}
 
 const paymentModeIcon: Record<PaymentMode, React.ElementType> = {
   UPI: Wallet,
@@ -41,10 +51,29 @@ const paymentModeIcon: Record<PaymentMode, React.ElementType> = {
 const FeeCollection = () => {
   const [selectedMerchant, setSelectedMerchant] =
     useState<MerchantFeeOverviewItem | null>(null);
+  const [feeCollectionTotalEarned, setFeeCollectionTotalEarned] = useState(0);
+  const [feeCollectionLastUpdated, setFeeCollectionLastUpdated] = useState("");
+  const [merchantFeeOverview, setMerchantFeeOverview] = useState<MerchantFeeOverviewItem[]>([]);
+  const [transactions, setTransactions] = useState<MerchantTransaction[]>([]);
 
-  const transactions = selectedMerchant
-    ? merchantTransactionDetails[selectedMerchant.shopId] ?? []
-    : [];
+  useEffect(() => {
+    api.feeCollection().then((data) => {
+      setFeeCollectionTotalEarned(data.totalEarned);
+      setFeeCollectionLastUpdated(data.lastUpdated);
+      setMerchantFeeOverview(data.merchants);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!selectedMerchant) {
+      setTransactions([]);
+      return;
+    }
+    api.feeTransactions(selectedMerchant.shopId).then((rows) =>
+      setTransactions(rows as MerchantTransaction[])
+    );
+  }, [selectedMerchant]);
+
   const totalFeeCollected = transactions.reduce((sum, t) => sum + t.feeCollected, 0);
 
   return (
@@ -156,7 +185,7 @@ const FeeCollection = () => {
                   </TableHeader>
                   <TableBody>
                     {transactions.map((t) => {
-                      const ModeIcon = paymentModeIcon[t.modeOfPayment];
+                      const ModeIcon = paymentModeIcon[t.modeOfPayment] ?? Wallet;
                       return (
                         <TableRow key={t.id} className="border-border">
                           <TableCell className="font-medium text-foreground">{t.id}</TableCell>

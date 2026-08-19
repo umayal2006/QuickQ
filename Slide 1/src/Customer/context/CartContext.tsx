@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
+import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Product, BAG_COST, GST_PERCENTAGE, HANDLING_FEE, PLATFORM_FEE } from "@customer/data/mockData";
+import { api } from "@/lib/api";
 
 export interface CartItem {
   product: Product;
@@ -30,6 +31,7 @@ interface CartContextType {
   handlingFee: number;
   pickingFee: number;
   bagCost: number;
+  bagFee: number;
   totalAmount: number;
   totalItems: number;
 }
@@ -42,6 +44,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [selectedStore, setSelectedStore] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("");
   const [purchaseMode, setPurchaseMode] = useState<"in-store" | "take-away" | null>(null);
+  const [bagCostUnit, setBagCostUnit] = useState(BAG_COST);
+  const [gstPercentage, setGstPercentage] = useState(GST_PERCENTAGE);
+  const [handlingFeeUnit, setHandlingFeeUnit] = useState(HANDLING_FEE);
+  const [platformFeeUnit, setPlatformFeeUnit] = useState(PLATFORM_FEE);
+
+  useEffect(() => {
+    api.pricing().then((pricing) => {
+      setBagCostUnit(pricing.bagCost);
+      setGstPercentage(pricing.gstPercentage);
+      setHandlingFeeUnit(pricing.handlingFee);
+      setPlatformFeeUnit(pricing.platformFee);
+    }).catch(() => {
+      /* keep bundled fallbacks */
+    });
+  }, []);
 
   const addItem = (product: Product) => {
     setItems((prev) => {
@@ -88,10 +105,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     (sum, item) => sum + item.product.price * item.quantity,
     0
   );
-  const gstAmount = Math.round(itemTotal * (GST_PERCENTAGE / 100));
-  const handlingFee = items.length > 0 ? HANDLING_FEE : 0;
-  const pickingFee = purchaseMode !== "in-store" && items.length > 0 ? PLATFORM_FEE : 0;
-  const bagCost = needsBag ? BAG_COST : 0;
+  const gstAmount = Math.round(itemTotal * (gstPercentage / 100));
+  const handlingFee = items.length > 0 ? handlingFeeUnit : 0;
+  const pickingFee = purchaseMode !== "in-store" && items.length > 0 ? platformFeeUnit : 0;
+  const bagCost = needsBag ? bagCostUnit : 0;
   const totalAmount = itemTotal + gstAmount + handlingFee + pickingFee + bagCost;
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -117,6 +134,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         handlingFee,
         pickingFee,
         bagCost,
+        bagFee: bagCostUnit,
         totalAmount,
         totalItems,
       }}

@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Calendar, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { api } from "@/lib/api";
 
 interface SubscriptionProps {
   onBack: () => void;
@@ -13,8 +14,26 @@ const Subscription = ({ onBack }: SubscriptionProps) => {
   const [monthlyCounters, setMonthlyCounters] = useState("3");
   const [yearlyCounters, setYearlyCounters] = useState("5");
 
-  const monthlyAmount = monthlyCounters ? parseInt(monthlyCounters) * 100 : 0;
-  const yearlyAmount = yearlyCounters ? parseInt(yearlyCounters) * 90 * 12 : 0;
+  const [monthlyAmount, setMonthlyAmount] = useState(0);
+  const [yearlyAmount, setYearlyAmount] = useState(0);
+
+  useEffect(() => {
+    const monthly = parseInt(monthlyCounters, 10);
+    if (monthly > 0) {
+      api.subscriptionQuote("monthly", monthly, "hub").then((q) => setMonthlyAmount(q.amount));
+    } else {
+      setMonthlyAmount(0);
+    }
+  }, [monthlyCounters]);
+
+  useEffect(() => {
+    const yearly = parseInt(yearlyCounters, 10);
+    if (yearly > 0) {
+      api.subscriptionQuote("yearly", yearly, "hub").then((q) => setYearlyAmount(q.amount));
+    } else {
+      setYearlyAmount(0);
+    }
+  }, [yearlyCounters]);
 
   return (
     <div className="animate-fade-in">

@@ -1,14 +1,23 @@
 import { useParams } from "react-router-dom";
-import { categories, products } from "@customer/data/mockData";
+import { useEffect, useState } from "react";
+import type { Category, Product } from "@customer/data/mockData";
 import { Header } from "@customer/components/Header";
 import { ProductCard } from "@customer/components/ProductCard";
 import { StickyCartBar } from "@customer/components/StickyCartBar";
+import { api } from "@/lib/api";
 
 export default function ProductListing() {
   const { categoryId } = useParams<{ categoryId: string }>();
-  
-  const category = categories.find((c) => c.id === categoryId);
-  const categoryProducts = products.filter((p) => p.categoryId === categoryId);
+  const [category, setCategory] = useState<Category | undefined>();
+  const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    if (!categoryId) {
+      return;
+    }
+    api.categories().then((cats) => setCategory(cats.find((c) => c.id === categoryId)));
+    api.products(categoryId).then(setCategoryProducts).catch(() => setCategoryProducts([]));
+  }, [categoryId]);
 
   if (!category) {
     return (

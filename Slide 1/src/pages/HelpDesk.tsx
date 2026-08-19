@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,9 +10,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { MessageCircle, Send, User, Phone } from "lucide-react";
-import { helpDeskTickets, helpDeskTicketsCount } from "@/data/adminMockData";
+import { api } from "@/lib/api";
 
 const HelpDesk = () => {
+  const [helpDeskTickets, setHelpDeskTickets] = useState<
+    { id: number; userName: string; userNumber: string; review: string }[]
+  >([]);
+
+  useEffect(() => {
+    api.helpDeskTickets().then(setHelpDeskTickets);
+  }, []);
+  const helpDeskTicketsCount = helpDeskTickets.length;
   return (
     <AdminLayout>
       <div className="space-y-6">

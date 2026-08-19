@@ -3,6 +3,7 @@ import { Check, ShoppingBag, Receipt, CreditCard } from "lucide-react";
 import { useCart } from "@customer/context/CartContext";
 import { Header } from "@customer/components/Header";
 import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export default function Checkout() {
@@ -22,24 +23,33 @@ export default function Checkout() {
     purchaseMode,
   } = useCart();
 
-  const handlePayNow = () => {
-    const orderId = `QQ${Math.floor(1000 + Math.random() * 9000)}`;
-    const orderData = {
-      orderId,
-      storeName: selectedStore,
-      modeOfPurchase: purchaseMode === "in-store" ? "In-store" as const : "Take Away" as const,
-      products: items.map((i) => ({
-        name: i.product.name,
-        quantity: i.quantity,
-        price: i.product.price,
-      })),
-      bagIncluded: needsBag,
-      totalAmount,
-      paymentStatus: "PAID" as const,
-      timestamp: new Date().toISOString(),
-    };
-    clearCart();
-    navigate("/customer/payment-success", { state: { orderData } });
+  const handlePayNow = async () => {
+    try {
+      const order = await api.checkout({
+        storeName: selectedStore,
+        storeLocation: selectedLocation,
+        purchaseMode,
+        needsBag,
+        items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+      });
+      clearCart();
+      navigate("/customer/payment-success", {
+        state: {
+          orderData: {
+            orderId: order.orderId,
+            storeName: order.storeName,
+            modeOfPurchase: order.modeOfPurchase,
+            products: order.products,
+            bagIncluded: order.bagIncluded,
+            totalAmount: order.totalAmount,
+            paymentStatus: order.paymentStatus,
+            timestamp: order.timestamp,
+          },
+        },
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Payment failed");
+    }
   };
 
   if (items.length === 0) {

@@ -1,0 +1,1 @@
+"""QuickQ backend application."""

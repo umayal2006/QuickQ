@@ -1,9 +1,16 @@
-import { categories } from "@customer/data/mockData";
+import { useEffect, useState } from "react";
 import { Header } from "@customer/components/Header";
 import { CategoryCard } from "@customer/components/CategoryCard";
 import { StickyCartBar } from "@customer/components/StickyCartBar";
+import type { Category } from "@customer/data/mockData";
+import { api } from "@/lib/api";
 
 export default function CategorySelection() {
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    api.categories().then(setCategories).catch(() => setCategories([]));
+  }, []);
   return (
     <div className="min-h-screen bg-background pb-24">
       <Header showBack showStoreInfo />

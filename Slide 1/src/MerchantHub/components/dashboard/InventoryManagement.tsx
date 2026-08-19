@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { api } from "@/lib/api";
 
 interface Product {
   id: number;
@@ -42,42 +43,14 @@ const CATEGORIES = [
   { value: "pets", label: "Pets", icon: "🐾" },
 ];
 
-const sampleProducts: Record<string, Product[]> = {
-  grocery: [
-    { id: 1, photo: "/placeholder.svg", name: "Basmati Rice", expDate: "2025-12-15", scaleSize: "5kg", qty: 50, price: 450 },
-    { id: 2, photo: "/placeholder.svg", name: "Toor Dal", expDate: "2025-08-20", scaleSize: "1kg", qty: 80, price: 180 },
-    { id: 3, photo: "/placeholder.svg", name: "Sunflower Oil", expDate: "2025-06-10", scaleSize: "1L", qty: 35, price: 150 },
-  ],
-  "snacks-drinks": [
-    { id: 4, photo: "/placeholder.svg", name: "Lays Classic", expDate: "2025-04-15", scaleSize: "150g", qty: 100, price: 40 },
-    { id: 5, photo: "/placeholder.svg", name: "Coca Cola", expDate: "2025-09-30", scaleSize: "2L", qty: 60, price: 90 },
-    { id: 6, photo: "/placeholder.svg", name: "Biscuits Pack", expDate: "2025-05-20", scaleSize: "500g", qty: 45, price: 75 },
-  ],
-  "sports-fitness": [
-    { id: 7, photo: "/placeholder.svg", name: "Yoga Mat", expDate: "", scaleSize: "6mm", qty: 20, price: 850 },
-    { id: 8, photo: "/placeholder.svg", name: "Dumbbells Set", expDate: "", scaleSize: "5kg pair", qty: 15, price: 1200 },
-  ],
-  "beauty-wellness": [
-    { id: 9, photo: "/placeholder.svg", name: "Face Cream", expDate: "2026-01-15", scaleSize: "100ml", qty: 40, price: 350 },
-    { id: 10, photo: "/placeholder.svg", name: "Shampoo", expDate: "2025-11-30", scaleSize: "400ml", qty: 55, price: 280 },
-  ],
-  "household-lifestyle": [
-    { id: 11, photo: "/placeholder.svg", name: "Detergent Powder", expDate: "2026-06-01", scaleSize: "2kg", qty: 70, price: 320 },
-    { id: 12, photo: "/placeholder.svg", name: "Floor Cleaner", expDate: "2025-12-20", scaleSize: "1L", qty: 45, price: 150 },
-  ],
-  pets: [
-    { id: 13, photo: "/placeholder.svg", name: "Dog Food", expDate: "2025-10-15", scaleSize: "3kg", qty: 25, price: 680 },
-    { id: 14, photo: "/placeholder.svg", name: "Cat Treats", expDate: "2025-07-30", scaleSize: "250g", qty: 35, price: 220 },
-  ],
-};
-
 const InventoryManagement = ({ onBack }: InventoryManagementProps) => {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
 
-  const handleCategorySelect = (category: string) => {
+  const handleCategorySelect = async (category: string) => {
     setSelectedCategory(category);
-    setProducts(sampleProducts[category] || []);
+    const items = await api.merchantInventory(category);
+    setProducts(items);
   };
   const [newProduct, setNewProduct] = useState({
     photo: "",
@@ -88,22 +61,21 @@ const InventoryManagement = ({ onBack }: InventoryManagementProps) => {
     price: "",
   });
 
-  const handleAddProduct = () => {
+  const handleAddProduct = async () => {
     if (!newProduct.name || !newProduct.qty || !newProduct.price) {
       return;
     }
 
-    const product: Product = {
-      id: Date.now(),
+    const created = await api.addInventory({
+      category: selectedCategory,
       photo: newProduct.photo || "/placeholder.svg",
       name: newProduct.name,
       expDate: newProduct.expDate,
       scaleSize: newProduct.scaleSize,
       qty: parseInt(newProduct.qty),
       price: parseFloat(newProduct.price),
-    };
-
-    setProducts([...products, product]);
+    });
+    setProducts([...products, created]);
     setNewProduct({
       photo: "",
       name: "",
@@ -114,7 +86,8 @@ const InventoryManagement = ({ onBack }: InventoryManagementProps) => {
     });
   };
 
-  const handleRemoveProduct = (id: number) => {
+  const handleRemoveProduct = async (id: number) => {
+    await api.deleteInventory(id);
     setProducts(products.filter((p) => p.id !== id));
   };
 

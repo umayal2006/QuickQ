@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { api } from "@/lib/api";
 
 interface FeeEntry {
   id: number;
@@ -39,43 +40,34 @@ const PLATFORM_FEE_RATES: Record<string, number> = {
 };
 
 const FeeCharges = ({ onBack }: FeeChargesProps) => {
-  const initialEntries: FeeEntry[] = [
-    { id: 1, modeOfPayment: "Card", noOfTransactions: 45, platformFee: 112.5, totalAmount: 112.5 },
-    { id: 2, modeOfPayment: "UPI", noOfTransactions: 120, platformFee: 60, totalAmount: 60 },
-    { id: 3, modeOfPayment: "Net Banking", noOfTransactions: 25, platformFee: 37.5, totalAmount: 37.5 },
-    { id: 4, modeOfPayment: "Cash", noOfTransactions: 80, platformFee: 0, totalAmount: 0 },
-  ];
-  const [feeEntries, setFeeEntries] = useState<FeeEntry[]>(initialEntries);
+  const [feeEntries, setFeeEntries] = useState<FeeEntry[]>([]);
   const [newEntry, setNewEntry] = useState({
     modeOfPayment: "",
     noOfTransactions: "",
   });
 
-  const handleAddEntry = () => {
+  useEffect(() => {
+    api.merchantFees().then(setFeeEntries);
+  }, []);
+
+  const handleAddEntry = async () => {
     if (!newEntry.modeOfPayment || !newEntry.noOfTransactions) {
       return;
     }
 
-    const transactions = parseInt(newEntry.noOfTransactions);
-    const platformFeeRate = PLATFORM_FEE_RATES[newEntry.modeOfPayment] || 0;
-    const platformFee = platformFeeRate * transactions;
-
-    const entry: FeeEntry = {
-      id: Date.now(),
+    const created = await api.addFee({
       modeOfPayment: newEntry.modeOfPayment,
-      noOfTransactions: transactions,
-      platformFee: platformFee,
-      totalAmount: platformFee,
-    };
-
-    setFeeEntries([...feeEntries, entry]);
+      noOfTransactions: parseInt(newEntry.noOfTransactions),
+    });
+    setFeeEntries([...feeEntries, created]);
     setNewEntry({
       modeOfPayment: "",
       noOfTransactions: "",
     });
   };
 
-  const handleRemoveEntry = (id: number) => {
+  const handleRemoveEntry = async (id: number) => {
+    await api.deleteFee(id);
     setFeeEntries(feeEntries.filter((e) => e.id !== id));
   };
 

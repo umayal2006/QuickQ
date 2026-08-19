@@ -4,7 +4,6 @@ import { useCart } from "@customer/context/CartContext";
 import { Header } from "@customer/components/Header";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { BAG_COST } from "@customer/data/mockData";
 
 export default function Cart() {
   const navigate = useNavigate();
@@ -16,6 +15,8 @@ export default function Cart() {
     setNeedsBag,
     itemTotal,
     totalItems,
+    bagCost,
+    bagFee,
   } = useCart();
 
   if (items.length === 0) {
@@ -101,7 +102,7 @@ export default function Cart() {
             <div>
               <h3 className="font-medium text-foreground">Do you need a carry bag?</h3>
               <p className="text-sm text-muted-foreground">
-                Eco-friendly bag for ₹{BAG_COST}
+                Eco-friendly bag for ₹{bagFee}
               </p>
             </div>
             <Switch checked={needsBag} onCheckedChange={setNeedsBag} />

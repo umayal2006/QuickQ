@@ -1,7 +1,8 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Store, MapPin, ChevronRight } from "lucide-react";
-import { stores } from "@customer/data/mockData";
+import type { Store as StoreType } from "@customer/data/mockData";
+import { api } from "@/lib/api";
 import { useCart } from "@customer/context/CartContext";
 import { Button } from "@/components/ui/button";
 
@@ -12,6 +13,11 @@ export default function StoreSelection() {
   const [storeSearch, setStoreSearch] = useState("");
   const [selectedStoreId, setSelectedStoreId] = useState("");
   const [selectedLoc, setSelectedLoc] = useState("");
+  const [stores, setStores] = useState<StoreType[]>([]);
+
+  useEffect(() => {
+    api.stores().then(setStores).catch(() => setStores([]));
+  }, []);
 
   const filteredStores = useMemo(() => {
     if (!storeSearch) return stores;

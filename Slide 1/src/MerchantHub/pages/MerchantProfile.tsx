@@ -1,25 +1,39 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 import { ArrowLeft, User, Wallet, History, CreditCard, Store, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const MerchantProfile = () => {
-  const profile = {
-    name: "Rajesh Kumar",
-    email: "rajesh.kumar@store.com",
-    phone: "+91 98765 43210",
-    storeName: "QuickMart Central",
-    storeId: "QM001",
-    credits: 12500,
-    subscriptionPlan: "Monthly",
-    billingCounters: 3,
-  };
+  const [profile, setProfile] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    storeName: "",
+    storeId: "",
+    credits: 0,
+    subscriptionPlan: "",
+    billingCounters: 0,
+  });
+  const [recentHistory, setRecentHistory] = useState<
+    { id: number; date: string; type: string; amount: number; points?: number; description?: string }[]
+  >([]);
 
-  const recentHistory = [
-    { id: 1, date: "2025-01-30", type: "Sale", amount: 2500, points: 3750 },
-    { id: 2, date: "2025-01-29", type: "Fee", amount: -112, description: "Platform fee" },
-    { id: 3, date: "2025-01-28", type: "Sale", amount: 1800, points: 2700 },
-    { id: 4, date: "2025-01-27", type: "Subscription", amount: -300, description: "Monthly plan" },
-  ];
+  useEffect(() => {
+    api.merchantProfile().then((data) => {
+      setProfile({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        storeName: data.storeName,
+        storeId: data.storeId,
+        credits: data.credits,
+        subscriptionPlan: data.subscriptionPlan,
+        billingCounters: data.billingCounters,
+      });
+      setRecentHistory(data.recentHistory);
+    });
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">

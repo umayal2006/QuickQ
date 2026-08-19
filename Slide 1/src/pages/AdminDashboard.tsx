@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AdminLayout } from "@/components/AdminLayout";
 import {
@@ -9,14 +10,7 @@ import {
   Users,
   Store,
 } from "lucide-react";
-import {
-  helpDeskTicketsCount,
-  getTotalFeeEarned,
-  getTotalCustomerSubscriptionEarnings,
-  getTotalMerchantSubscriptionEarnings,
-  merchantVerifications,
-  pendingVerificationsCount,
-} from "@/data/adminMockData";
+import { api } from "@/lib/api";
 
 const StatCard = ({
   label,
@@ -73,10 +67,25 @@ const AdminCard = ({
 );
 
 const AdminDashboard = () => {
-  const totalFees = getTotalFeeEarned();
-  const totalSubscriptions =
-    getTotalCustomerSubscriptionEarnings() + getTotalMerchantSubscriptionEarnings();
-  const pendingVerifications = pendingVerificationsCount;
+  const [helpDeskTicketsCount, setHelpDeskTicketsCount] = useState(0);
+  const [totalFees, setTotalFees] = useState(0);
+  const [totalSubscriptions, setTotalSubscriptions] = useState(0);
+  const [pendingVerifications, setPendingVerifications] = useState(0);
+  const [merchantVerifications, setMerchantVerifications] = useState<
+    { id: number; shopId: string; shopName: string; isVerified: boolean }[]
+  >([]);
+
+  useEffect(() => {
+    api.adminDashboard().then((data) => {
+      setHelpDeskTicketsCount(data.helpDeskTicketsCount);
+      setTotalFees(data.totalFeeEarned);
+      setTotalSubscriptions(
+        data.totalCustomerSubscriptionEarnings + data.totalMerchantSubscriptionEarnings
+      );
+      setPendingVerifications(data.pendingVerificationsCount);
+      setMerchantVerifications(data.merchantVerifications);
+    });
+  }, []);
 
   return (
     <AdminLayout>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -9,17 +10,48 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Users, Store, Receipt, User, Calendar } from "lucide-react";
-import {
-  subscriptionCustomerTotal,
-  subscriptionMerchantTotal,
-  subscriptionGrandTotal,
-  customerSubscriptionFee,
-  merchantSubscriptionFee,
-  customerSubscribers,
-  merchantSubscribers,
-} from "@/data/adminMockData";
+import { api } from "@/lib/api";
 
 const Subscriptions = () => {
+  const [subscriptionCustomerTotal, setSubscriptionCustomerTotal] = useState(0);
+  const [subscriptionMerchantTotal, setSubscriptionMerchantTotal] = useState(0);
+  const [subscriptionGrandTotal, setSubscriptionGrandTotal] = useState(0);
+  const [customerSubscriptionFee, setCustomerSubscriptionFee] = useState(299);
+  const [merchantSubscriptionFee, setMerchantSubscriptionFee] = useState(999);
+  const [customerSubscribers, setCustomerSubscribers] = useState<
+    { id: number; customerName: string; transactionId: string; subscribedDate: string; expiresOn: string }[]
+  >([]);
+  const [merchantSubscribers, setMerchantSubscribers] = useState<
+    { id: number; shopName: string; transactionId: string; subscribedDate: string; expiresOn: string }[]
+  >([]);
+
+  useEffect(() => {
+    api.subscriptions().then((data) => {
+      setSubscriptionCustomerTotal(data.customerTotal);
+      setSubscriptionMerchantTotal(data.merchantTotal);
+      setSubscriptionGrandTotal(data.grandTotal);
+      setCustomerSubscriptionFee(data.customerSubscriptionFee);
+      setMerchantSubscriptionFee(data.merchantSubscriptionFee);
+      setCustomerSubscribers(
+        data.customerSubscribers.map((row: any) => ({
+          id: row.id,
+          customerName: row.name,
+          transactionId: row.transactionId,
+          subscribedDate: row.subscribedDate,
+          expiresOn: row.expiresOn,
+        }))
+      );
+      setMerchantSubscribers(
+        data.merchantSubscribers.map((row: any) => ({
+          id: row.id,
+          shopName: row.name,
+          transactionId: row.transactionId,
+          subscribedDate: row.subscribedDate,
+          expiresOn: row.expiresOn,
+        }))
+      );
+    });
+  }, []);
   return (
     <AdminLayout>
       <div className="space-y-6">

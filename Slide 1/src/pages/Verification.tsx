@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AdminLayout } from "@/components/AdminLayout";
 import { Button } from "@/components/ui/button";
@@ -10,14 +11,20 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Store, Eye, Check, Circle, X } from "lucide-react";
-import {
-  merchantVerifications,
-  verifiedCount,
-  pendingVerificationsCount,
-} from "@/data/adminMockData";
+import { api } from "@/lib/api";
 
 const Verification = () => {
   const navigate = useNavigate();
+  const [merchantVerifications, setMerchantVerifications] = useState<
+    { id: number; shopId: string; shopName: string; billingCounters: number; isVerified: boolean }[]
+  >([]);
+
+  useEffect(() => {
+    api.verifications().then(setMerchantVerifications);
+  }, []);
+
+  const verifiedCount = merchantVerifications.filter((m) => m.isVerified).length;
+  const pendingVerificationsCount = merchantVerifications.filter((m) => !m.isVerified).length;
   return (
     <AdminLayout>
       <div className="space-y-6">

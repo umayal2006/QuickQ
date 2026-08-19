@@ -14,20 +14,37 @@ import {
   Camera,
   ShieldCheck,
 } from "lucide-react";
-import { getMerchantVerificationDetail } from "@/data/adminMockData";
 import { toast } from "@/components/ui/use-toast";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 
 const VerificationDocuments = () => {
   const { shopId } = useParams<{ shopId: string }>();
   const navigate = useNavigate();
-  const detail = shopId ? getMerchantVerificationDetail(shopId) : null;
+  const [detail, setDetail] = useState<any | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (shopId && !detail) {
+    if (!shopId) {
+      return;
+    }
+    api
+      .verificationDetail(shopId)
+      .then((data) => {
+        setDetail(data);
+        setLoaded(true);
+      })
+      .catch(() => {
+        setDetail(null);
+        setLoaded(true);
+      });
+  }, [shopId]);
+
+  useEffect(() => {
+    if (loaded && shopId && !detail) {
       navigate("/admin/verification", { replace: true });
     }
-  }, [shopId, detail, navigate]);
+  }, [shopId, detail, loaded, navigate]);
 
   if (!detail) {
     return null;
@@ -239,7 +256,14 @@ const VerificationDocuments = () => {
           </div>
           <Button
             className="gap-2 bg-primary hover:bg-primary/90 shrink-0"
-            onClick={() => {}}
+            onClick={async () => {
+              if (!shopId) return;
+              await api.markVerified(shopId);
+              toast({
+                title: "Merchant verified",
+                description: `${detail.shopName} is now marked as verified.`,
+              });
+            }}
           >
             <ShieldCheck className="w-4 h-4" />
             Mark as Verified
